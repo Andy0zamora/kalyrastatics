@@ -1,0 +1,59 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="Explora la indumentaria alternativa de NOCTVRNAL y KALYRA STATICS.">
+  <title>Tienda — NOCTVRNAL | KALYRA STATICS</title>
+  <link rel="stylesheet" href="estilos.css">
+  <script src="script.js" defer></script>
+  <script src="catalogo.js" defer></script>
+</head>
+<body>
+  <header class="topbar">
+    <a class="brand" href="index.html#inicio">✦KALYRA STATICS</a>
+    <button class="menu-toggle" type="button" aria-label="Abrir menú" aria-expanded="false">☰</button>
+    <nav class="main-nav" aria-label="Navegación principal">
+      <a href="tienda.html" aria-current="page">TIENDA</a><a href="piedras.html">PIEDRAS RITUALES</a><a href="tributos.html">TRIBUTO MUSICAL</a>
+      <a href="index.html#nosotros">NOSOTROS</a><a href="index.html#personalizado">PEDIDO PERSONALIZADO</a>
+    </nav>
+    <nav class="utility-nav" aria-label="Cuenta y búsqueda">
+      <button class="utility-link" id="searchToggle" type="button" aria-expanded="false" aria-controls="searchPanel">BUSCAR</button>
+      <a href="index.html#cuenta">CUENTA</a><a href="index.html#carrito">CARRITO (<span id="cartCount">0</span>)</a>
+    </nav>
+    <div class="search-panel" id="searchPanel" hidden>
+      <label for="siteSearch">BUSCAR EN LA COLECCIÓN</label>
+      <div class="search-row"><input id="siteSearch" type="search" placeholder="Ropa, piedras, tributos..." autocomplete="off"><button id="clearSearch" type="button" aria-label="Borrar búsqueda">×</button></div>
+      <div id="searchResults" class="search-results" aria-live="polite">Escribe para buscar en la colección.</div>
+    </div>
+  </header>
+  <main class="shop-page" data-collection="ropa">
+    <a class="arrow-link" href="index.html">INICIO <span>⟵</span></a>
+    <p class="eyebrow lime">La colección</p>
+    <h1>INDUMENTARIA.</h1>
+    <p class="intro">Diseños gráficos. Ediciones limitadas. Hecho para quienes viven al margen.</p>
+    <div class="shop-tools">
+      <label>Categoría
+        <select id="category"><option value="all">Toda la ropa</option><option value="buzo">Buzos</option><option value="camiseta">Camisetas</option></select>
+      </label>
+      <label>Ordenar
+        <select id="sort"><option value="default">Destacados</option><option value="asc">Precio: menor a mayor</option><option value="desc">Precio: mayor a menor</option></select>
+      </label>
+      <span id="resultCount" aria-live="polite"></span>
+    </div>
+    <div id="catalog" class="shop-grid"></div>
+    <p id="shopStatus" class="shop-status" role="status" aria-live="polite"></p>
+    <dialog id="detail" aria-labelledby="detailTitle">
+      <form method="dialog"><button class="close-detail" aria-label="Cerrar">×</button></form>
+      <div id="detailContent"></div>
+    </dialog>
+  </main>
+  <footer>
+    <div class="footer-top"><a class="brand" href="index.html#inicio">✦KALYRA STATICS</a>
+      <nav><a href="index.html#nosotros">NOSOTROS</a><a href="index.html#personalizado">CONTACTO</a><a href="mailto:hola@noctvrnal.com">CORREO</a></nav>
+      <nav><a href="tienda.html">TIENDA</a><a href="piedras.html">PIEDRAS</a><a href="tributos.html">TRIBUTOS</a></nav>
+    </div>
+    <p class="copyright">© KALYRA STATICS 2026 — TODOS LOS DERECHOS RESERVADOS.</p>
+  </footer>
+</body>
+</html>

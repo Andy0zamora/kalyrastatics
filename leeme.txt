@@ -1,11 +1,12 @@
-NOCTVRNAL — plantilla web editable
+NOCTVRNAL / KALYRA STATICS — sitio web editable
 
 1. Descomprime la carpeta.
-2. Abre index.html en tu navegador para ver la página.
-3. Edita textos y enlaces en index.html.
-4. Cambia colores, tamaños, espacios y distribución en estilos.css.
-5. Las fotografías están en la carpeta imagenes. Sustituye cada archivo por otra imagen con el mismo nombre para conservar la composición.
-6. El menú móvil está en script.js.
+2. Para compartir el carrito entre páginas, sirve esta carpeta desde un servidor local (por ejemplo, `python -m http.server 8000`) y abre `http://localhost:8000`.
+3. La página principal es index.html; las colecciones están en tienda.html, piedras.html y tributos.html.
+4. Edita textos y enlaces en los archivos HTML. Los productos, precios mostrados y filtros están en catalogo.js.
+5. Cambia colores, tamaños, espacios y distribución en estilos.css.
+6. Las fotografías están en la carpeta imagenes. Sustituye un archivo por otro con el mismo nombre para conservar la composición.
+7. El menú móvil, la búsqueda y el indicador del carrito están en script.js.
 
-La plantilla utiliza imágenes recortadas de la referencia que compartiste. Se conservó su aspecto visual; los recortes se adaptaron a las secciones de la página.
+Los productos de tributo son vistas previas sin precios ni compra; las cuentas y el pago tampoco están habilitados. El carrito guarda artículos localmente en este navegador. La moneda de los importes mostrados no se ha confirmado.
 La fuente Inter se carga desde Google Fonts cuando hay conexión a internet; si no, se utiliza Arial.
