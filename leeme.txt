@@ -1,0 +1,11 @@
+NOCTVRNAL — plantilla web editable
+
+1. Descomprime la carpeta.
+2. Abre index.html en tu navegador para ver la página.
+3. Edita textos y enlaces en index.html.
+4. Cambia colores, tamaños, espacios y distribución en estilos.css.
+5. Las fotografías están en la carpeta imagenes. Sustituye cada archivo por otra imagen con el mismo nombre para conservar la composición.
+6. El menú móvil está en script.js.
+
+La plantilla utiliza imágenes recortadas de la referencia que compartiste. Se conservó su aspecto visual; los recortes se adaptaron a las secciones de la página.
+La fuente Inter se carga desde Google Fonts cuando hay conexión a internet; si no, se utiliza Arial.
