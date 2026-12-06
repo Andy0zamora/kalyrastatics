@@ -90,15 +90,9 @@ for delete to authenticated using (user_id = (select auth.uid()));
 drop policy if exists "orders_select_own" on public.orders;
 create policy "orders_select_own" on public.orders
 for select to authenticated using (user_id = (select auth.uid()));
-drop policy if exists "orders_insert_own" on public.orders;
-create policy "orders_insert_own" on public.orders
-for insert to authenticated with check (
-  user_id = (select auth.uid())
-  and (address_id is null or exists (
-    select 1 from public.addresses a
-    where a.id = address_id and a.user_id = (select auth.uid())
-  ))
-);
+-- Los clientes NO insertan pedidos directamente desde el navegador.
+-- Se crearán mediante una Edge Function que valide precios e inventario.
+-- Sin política INSERT, RLS bloquea escrituras directas de usuarios autenticados.
 
 drop policy if exists "order_items_select_own" on public.order_items;
 create policy "order_items_select_own" on public.order_items
@@ -106,12 +100,7 @@ for select to authenticated using (
   exists (select 1 from public.orders o
     where o.id = order_id and o.user_id = (select auth.uid()))
 );
-drop policy if exists "order_items_insert_own" on public.order_items;
-create policy "order_items_insert_own" on public.order_items
-for insert to authenticated with check (
-  exists (select 1 from public.orders o
-    where o.id = order_id and o.user_id = (select auth.uid()))
-);
+-- Los artículos del pedido también se insertarán únicamente desde la Edge Function.
 
 -- Crear automáticamente el perfil al registrarse un usuario.
 create or replace function public.handle_new_user()
@@ -138,5 +127,5 @@ after insert on auth.users
 for each row execute procedure public.handle_new_user();
 
 -- Nota de seguridad:
--- Antes de activar pedidos reales, validar precios, inventario, descuentos y totales
--- en una Edge Function o servidor confiable. No aceptar importes calculados por el navegador.
+-- Los pedidos y sus artículos se insertarán únicamente desde una Edge Function
+-- que valide precios, inventario, descuentos y totales en servidor.
