@@ -98,9 +98,26 @@
       <span class="kicker">ÁREA DE CLIENTES</span><h2>CUENTA</h2>
       <p>El registro y el acceso estarán disponibles próximamente.</p>
     </section>
-    <section class="utility-placeholder" id="carrito">
-      <span class="kicker">TU SELECCIÓN</span><h2>CARRITO</h2>
-      <p>Los artículos añadidos se guardan en este navegador. La gestión de pedidos y el pago aún no están disponibles.</p>
+    <section class="cart-section" id="carrito">
+      <div class="cart-heading">
+        <span class="kicker">TU SELECCIÓN</span>
+        <h2>CARRITO DE COMPRA</h2>
+        <p>Revisa tus artículos y ajusta las cantidades antes de continuar.</p>
+      </div>
+      <div id="cartEmpty" class="cart-empty">
+        <p>TU CARRITO ESTÁ VACÍO</p>
+        <span>Cuando añadas artículos desde la tienda, aparecerán aquí.</span>
+        <a class="button-lime" href="tienda.html">EXPLORAR TIENDA</a>
+      </div>
+      <div id="cartItems" class="cart-items" aria-live="polite"></div>
+      <aside id="cartSummary" class="cart-summary" hidden>
+        <div class="cart-summary-line"><span>Subtotal</span><strong id="cartSubtotal">$0.00</strong></div>
+        <div class="cart-summary-line"><span>Envío</span><span class="cart-later">Se calcula más adelante</span></div>
+        <div class="cart-summary-line cart-grand-total"><span>Total provisional</span><strong id="cartTotal">$0.00</strong></div>
+        <p>Los precios y el envío se confirmarán antes de finalizar la compra. Los pagos estarán disponibles próximamente.</p>
+        <button class="button-lime cart-checkout" type="button" disabled>COMPRA PRÓXIMAMENTE</button>
+      </aside>
+      <button id="clearCart" class="cart-clear" type="button" hidden>VACIAR CARRITO</button>
     </section>
   </main>
 
@@ -111,6 +128,6 @@
     </div>
     <p class="copyright">© KALYRA STATICS 2026 — TODOS LOS DERECHOS RESERVADOS.</p>
   </footer>
-  <script src="script.js"></script>
+  <script src="script.js"></script>\n  <script src="carrito.js"></script>
 </body>
 </html>
