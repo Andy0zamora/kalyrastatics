@@ -166,7 +166,7 @@
         body: JSON.stringify({ ...customer, items })
       });
       const result = await response.json();
-      if (!response.ok) throw new Error(result.error || 'No pudimos registrar la solicitud.');
+      if (!response.ok) throw new Error((result.error || 'No pudimos registrar la solicitud.') + (result.stage ? ' Etapa detectada: ' + result.stage + '.' : ''));
       saveCart([]);
       form.reset();
       message.hidden = false;
