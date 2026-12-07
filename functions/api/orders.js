@@ -64,6 +64,7 @@ async function supabaseRequest(env, path, options = {}) {
     ...options,
     headers: {
       apikey: key,
+      Authorization: 'Bearer ' + key,
       'content-type': 'application/json',
       ...(options.headers || {})
     }
@@ -125,6 +126,7 @@ export async function onRequest(context) {
   }
   if (request.method !== 'POST') return json({ error: 'Método no permitido.' }, 405);
 
+  let stage = 'lectura del formulario';
   try {
     const data = await request.json();
     const customer = {
@@ -160,6 +162,7 @@ export async function onRequest(context) {
     const subtotal = items.reduce((sum, item) => sum + item.line_total, 0);
     const token = randomToken();
     const hash = await sha256(token);
+    stage = 'registro del pedido en Supabase';
     const inserted = await supabaseRequest(env, 'orders?select=id,order_number,status,total,customer_name,customer_email,customer_phone', {
       method: 'POST',
       headers: { Prefer: 'return=representation' },
@@ -170,11 +173,13 @@ export async function onRequest(context) {
     });
     const order = inserted?.[0];
     if (!order) throw new Error('No se pudo crear el pedido.');
+    stage = 'registro de los productos del pedido';
     await supabaseRequest(env, 'order_items', {
       method: 'POST',
       headers: { Prefer: 'return=minimal' },
       body: JSON.stringify(items.map(item => ({ ...item, order_id: order.id })))
     });
+    stage = 'generación del documento PDF';
     const pdf = makePdf([
       'KALYRA STATICS - SOLICITUD DE PEDIDO',
       'Pedido: #' + order.order_number,
@@ -194,9 +199,14 @@ export async function onRequest(context) {
       'Este documento no es una factura ni confirma una compra o pago.',
       'KALYRA STATICS confirmara disponibilidad, precio final y envio.'
     ]);
+    stage = 'envío del correo mediante Brevo';
     const privateUrl = await sendEmail(env, order, token, pdf);
     return json({ ok: true, orderNumber: order.order_number, privateUrl });
   } catch (error) {
-    return json({ error: 'No pudimos registrar la solicitud. Inténtalo de nuevo más tarde.' }, 500);
+    console.error('[KALYRA STATICS] Error al procesar pedido en etapa:', stage, error);
+    return json({
+      error: 'No pudimos registrar la solicitud. Inténtalo de nuevo más tarde.',
+      stage
+    }, 500);
   }
 }
