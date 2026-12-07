@@ -46,3 +46,33 @@
 @media(max-width:700px){.utility-nav .utility-link{font-size:8px}.search-panel{right:3%}.utility-placeholder{padding:30px 5%}.shop-page{padding:36px 5% 55px}.shop-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:18px 12px}.product-open h2{font-size:9px}.detail-grid{grid-template-columns:1fr}.detail-grid img{max-height:220px}#detail{padding:16px}}
 @media(max-width:700px){.topbar:not(.open) .utility-nav{display:none}.topbar.open .utility-nav{display:flex}}
 .music-card img,.apparel-products .product img,.stone-products .product img,.shop-grid img,.detail-grid img{object-position:center top}
+
+/* Área de clientes KALYRA STATICS */
+.account-body{min-height:100vh;display:flex;flex-direction:column}
+.account-topbar{height:58px}
+.account-page{flex:1;padding:42px 5% 70px;background:radial-gradient(ellipse at 50% 20%,#24182b 0%,#080709 58%)}
+.account-shell{width:min(560px,100%);margin:50px auto 0}
+.account-shell>h1{font-size:clamp(42px,8vw,68px);line-height:.92;letter-spacing:-2px;margin:18px 0}
+.account-lead{color:var(--muted);font-size:12px;line-height:1.7;max-width:430px}
+.account-panel{margin-top:28px;padding:25px;background:#0c0b0f;border:1px solid #38323c}
+.account-tabs{display:grid;grid-template-columns:1fr 1fr;border-bottom:1px solid var(--line);margin-bottom:24px}
+.account-tab{padding:12px 5px;background:none;border:0;border-bottom:2px solid transparent;color:#aaa;font:600 9px Inter,Arial,sans-serif;cursor:pointer}
+.account-tab.active{color:var(--lime);border-color:var(--lime)}
+.account-form{display:grid;gap:17px}
+.account-form label{display:grid;gap:8px;color:#c9c4cc;font-size:10px}
+.account-form input{width:100%;padding:13px;background:#080709;border:1px solid #4a444e;color:#fff;font:12px Inter,Arial,sans-serif;outline:none}
+.account-form input:focus{border-color:var(--lime)}
+.account-submit{width:100%;border:0;min-height:42px;margin-top:4px;cursor:pointer}
+.account-submit:disabled{opacity:.6;cursor:wait}
+.text-button{display:inline-block;margin-top:18px;padding:0;background:none;border:0;color:var(--lime);font:600 9px Inter,Arial,sans-serif;cursor:pointer}
+.account-note{margin:20px 0 0;color:#8f8992;font-size:10px;line-height:1.7}
+.account-message{margin:18px 0;padding:12px 14px;border:1px solid #5c5362;background:#151119;color:#e8e4e9;font-size:11px;line-height:1.6}
+.account-message[hidden]{display:none}
+.account-message[data-type="success"]{border-color:#879d21;color:#e1f39a}
+.account-message[data-type="error"]{border-color:#a64b55;color:#ffb5bd}
+.profile-heading{display:flex;justify-content:space-between;align-items:center;gap:15px;margin-bottom:24px}
+.profile-heading h2,.account-panel h2{font-size:20px;overflow-wrap:anywhere}
+.profile-heading .text-button{margin:0}
+.account-panel[hidden]{display:none}
+.account-body footer{margin-top:auto}
+@media(max-width:600px){.account-page{padding:30px 5% 55px}.account-shell{margin-top:35px}.account-panel{padding:18px}.profile-heading{align-items:flex-start;flex-direction:column}}
