@@ -121,3 +121,19 @@
  .cart-summary{padding:18px}
  .cart-empty{padding:27px 18px}
 }
+
+
+/* Formulario de solicitud de pedido */
+.checkout-dialog{width:min(720px,95vw);max-height:92vh;overflow:auto;padding:24px;background:#0b0a0d;color:var(--white);border:1px solid #554b5a}
+.checkout-dialog::backdrop{background:#000d}
+.checkout-form h2{font-size:clamp(25px,4vw,36px);margin:12px 0}
+.checkout-intro,.checkout-footnote{font-size:10px;line-height:1.7;color:var(--muted)}
+.checkout-fields{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin:22px 0}
+.checkout-fields label{display:grid;gap:7px;color:#d4d0d5;font-size:10px}
+.checkout-fields input,.checkout-fields textarea{width:100%;padding:11px;background:#080709;border:1px solid #4a444e;color:#fff;font:12px Inter,Arial,sans-serif;outline:none}
+.checkout-fields input:focus,.checkout-fields textarea:focus{border-color:var(--lime)}
+.checkout-wide{grid-column:1/-1}
+.checkout-submit{width:100%;min-height:44px;border:0;cursor:pointer;font:600 9px Inter,Arial,sans-serif}
+.checkout-submit:disabled{opacity:.6;cursor:wait}
+.checkout-footnote{margin:14px 0 0}
+@media(max-width:600px){.checkout-dialog{padding:16px}.checkout-fields{grid-template-columns:1fr}.checkout-wide{grid-column:auto}}
