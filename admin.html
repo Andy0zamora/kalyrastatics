@@ -82,12 +82,70 @@
 
       </form>
 
+      <button id="forgotPasswordButton"
+        class="admin-recovery-link" type="button">
+        ¿OLVIDASTE TU CONTRASEÑA?
+      </button>
+
       <p id="loginMessage" class="admin-message"
         role="status" hidden></p>
 
       <p class="admin-login-note">
         ACCESO EXCLUSIVO PARA PERSONAL AUTORIZADO.
       </p>
+
+    </section>
+
+
+    <!-- RESTABLECER CONTRASEÑA -->
+    <section id="resetPanel"
+      class="admin-panel admin-login" hidden>
+
+      <div class="admin-symbol">
+        <svg viewBox="0 0 100 100" aria-hidden="true">
+          <circle cx="50" cy="50" r="45"/>
+          <path d="M50 10 L73.5 82 L12 37.5 H88 L26.5 82 Z"/>
+        </svg>
+      </div>
+
+      <p class="admin-kicker">KALYRA STATICS · ACCOUNT RECOVERY</p>
+
+      <h1>NUEVA CONTRASEÑA<span>.</span></h1>
+
+      <p class="admin-muted">
+        Crea una nueva contraseña para recuperar tu acceso
+        al centro de administración.
+      </p>
+
+      <div class="admin-divider"></div>
+
+      <form id="resetPasswordForm" class="admin-form">
+
+        <label>
+          NUEVA CONTRASEÑA
+          <input id="newPassword" name="newPassword"
+            type="password" placeholder="Mínimo 8 caracteres"
+            autocomplete="new-password"
+            minlength="8" required>
+        </label>
+
+        <label>
+          CONFIRMAR CONTRASEÑA
+          <input id="confirmPassword" name="confirmPassword"
+            type="password" placeholder="Repite tu contraseña"
+            autocomplete="new-password"
+            minlength="8" required>
+        </label>
+
+        <button id="resetPasswordButton"
+          class="admin-button primary" type="submit">
+          GUARDAR NUEVA CONTRASEÑA <span>↗</span>
+        </button>
+
+      </form>
+
+      <p id="resetMessage" class="admin-message"
+        role="status" hidden></p>
 
     </section>
 
