@@ -137,3 +137,6 @@
 .checkout-submit:disabled{opacity:.6;cursor:wait}
 .checkout-footnote{margin:14px 0 0}
 @media(max-width:600px){.checkout-dialog{padding:16px}.checkout-fields{grid-template-columns:1fr}.checkout-wide{grid-column:auto}}
+
+/* Símbolo de marca: pentagrama de cinco puntas */
+.brand-mark{width:13px;height:13px;display:inline-block;vertical-align:-2px;margin-right:5px;fill:none;stroke:currentColor;stroke-width:1.45;stroke-linecap:round;stroke-linejoin:round;}
