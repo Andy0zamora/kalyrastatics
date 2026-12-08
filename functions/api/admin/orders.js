@@ -1,5 +1,6 @@
 const SUPABASE_URL = 'https://gmhuftkrmlmkounqaefh.supabase.co';
 const SUPABASE_PUBLISHABLE_KEY = 'sb_publishable_6QBq2rz8I8DMOUCi9qMF0Q_ANKZ8m5d';
+const ADMIN_EMAIL = 'notifi.kalyra.statics@hotmail.com';
 const ALLOWED_STATUSES = ['received', 'preparing', 'shipped', 'delivered', 'cancelled'];
 
 const json = (data, status = 200) => new Response(JSON.stringify(data), {
@@ -12,10 +13,7 @@ const json = (data, status = 200) => new Response(JSON.stringify(data), {
 });
 
 async function authorize(request, env) {
-  const adminEmail = String(env.ADMIN_EMAIL || '').trim().toLowerCase();
-  if (!adminEmail) {
-    return { error: json({ error: 'El administrador aún no está habilitado. Falta configurar ADMIN_EMAIL en Cloudflare Pages.' }, 503) };
-  }
+  const adminEmail = ADMIN_EMAIL;
   const authorization = request.headers.get('Authorization') || '';
   const token = authorization.match(/^Bearer\s+(.+)$/i)?.[1];
   if (!token) return { error: json({ error: 'Inicia sesión para continuar.' }, 401) };
