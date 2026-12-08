@@ -754,3 +754,27 @@
 [hidden] {
   display: none !important;
 }
+
+.admin-recovery-link {
+  display: block;
+  width: 100%;
+  margin-top: 18px;
+  padding: 10px;
+  border: 0;
+  background: transparent;
+  color: #c8f000;
+  font: inherit;
+  font-size: 11px;
+  letter-spacing: 1.5px;
+  cursor: pointer;
+  transition: opacity .2s ease;
+}
+
+.admin-recovery-link:hover {
+  opacity: .7;
+}
+
+.admin-recovery-link:disabled {
+  opacity: .45;
+  cursor: wait;
+}
