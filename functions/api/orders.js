@@ -199,9 +199,16 @@ export async function onRequest(context) {
       'Este documento no es una factura ni confirma una compra o pago.',
       'KALYRA STATICS confirmara disponibilidad, precio final y envio.'
     ]);
-    stage = 'envío del correo mediante Brevo';
-    const privateUrl = await sendEmail(env, order, token, pdf);
-    return json({ ok: true, orderNumber: order.order_number, privateUrl });
+    let privateUrl = null;
+    let notificationSent = false;
+    try {
+      stage = 'envío del correo mediante Brevo';
+      privateUrl = await sendEmail(env, order, token, pdf);
+      notificationSent = true;
+    } catch (emailError) {
+      console.error('[KALYRA STATICS] Pedido guardado, pero no se pudo enviar la notificación por correo:', emailError);
+    }
+    return json({ ok: true, orderNumber: order.order_number, privateUrl, notificationSent });
   } catch (error) {
     console.error('[KALYRA STATICS] Error al procesar pedido en etapa:', stage, error);
     return json({
