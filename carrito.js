@@ -173,7 +173,7 @@
       message.dataset.type = 'success';
       message.textContent = result.notificationSent
         ? '¡Solicitud recibida! Tu número de pedido es #' + result.orderNumber + '. Enviamos el resumen al correo de KALYRA STATICS. Te contactaremos para confirmar disponibilidad, precio y envío.'
-        : '¡Solicitud recibida y guardada! Tu número de pedido es #' + result.orderNumber + '. La notificación por correo está temporalmente desactivada; revisaremos tu solicitud desde el panel de pedidos. Te contactaremos para confirmar disponibilidad, precio y envío.';
+        : '¡Solicitud recibida y guardada! Tu número de pedido es #' + result.orderNumber + '. La notificación por correo está temporalmente desactivada; podrás consultar tu solicitud en el administrador de Supabase. Te contactaremos para confirmar disponibilidad, precio y envío.';
       button.hidden = true;
       const close = document.createElement('button');
       close.type = 'button';
