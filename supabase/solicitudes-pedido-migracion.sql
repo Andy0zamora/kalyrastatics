@@ -1,4 +1,5 @@
 -- KALYRA STATICS — Solicitudes de pedido para clientes invitados
+-- Ejecutar después de supabase/etapa-4-schema.sql y antes de habilitar el endpoint /api/orders.
 -- Ejecutar una sola vez en Supabase > SQL Editor.
 -- No habilita pagos: todos los pedidos quedan pendientes de confirmación.
 

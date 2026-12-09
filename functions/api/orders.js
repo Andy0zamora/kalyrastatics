@@ -90,9 +90,8 @@ async function getAuthenticatedUser(request) {
   return user;
 }
 
-async function sendEmail(env, order, token, pdfBase64) {
+async function sendEmail(env, order, privateUrl, pdfBase64) {
   if (!env.BREVO_API_KEY) throw new Error('Falta configurar BREVO_API_KEY en Cloudflare Pages.');
-  const privateUrl = 'https://kalyrastatics.pages.dev/consulta-pedido.html?token=' + encodeURIComponent(token);
   const html = `
     <div style="font-family:Arial,sans-serif;color:#17131b;max-width:620px;margin:auto">
       <h2 style="color:#33203d">KALYRA STATICS — Nueva solicitud</h2>
@@ -118,7 +117,6 @@ async function sendEmail(env, order, token, pdfBase64) {
     })
   });
   if (!response.ok) throw new Error('Brevo respondió ' + response.status + ': ' + (await response.text()).slice(0, 300));
-  return privateUrl;
 }
 
 export async function onRequest(context) {
@@ -250,11 +248,11 @@ export async function onRequest(context) {
       'Este documento no es una factura ni confirma una compra o pago.',
       'KALYRA STATICS confirmara disponibilidad, precio final y envio.'
     ]);
-    let privateUrl = null;
+    const privateUrl = 'https://kalyrastatics.page.dev/consulta-pedido.html?token=' + encodeURIComponent(token);
     let notificationSent = false;
     try {
       stage = 'envío del correo mediante Brevo';
-      privateUrl = await sendEmail(env, order, token, pdf);
+      await sendEmail(env, order, privateUrl, pdf);
       notificationSent = true;
     } catch (emailError) {
       console.error('[KALYRA STATICS] Pedido guardado, pero no se pudo enviar la notificación por correo:', emailError);
