@@ -1,6 +1,7 @@
 (() => {
   'use strict';
 
+  const SITE_URL = 'https://kalyrastatics.pages.dev';
   const SUPABASE_URL = 'https://gmhuftkrmlmkounqaefh.supabase.co';
   const SUPABASE_PUBLISHABLE_KEY = 'sb_publishable_6QBq2rz8I8DMOUCi9qMFQ0_ANKZ8m5d';
   const client = window.__kalyraSupabaseClient || (window.__kalyraSupabaseClient =
@@ -145,7 +146,7 @@
           email,
           password,
           options: {
-            emailRedirectTo: window.location.origin + '/cuenta.html',
+            emailRedirectTo: SITE_URL + '/cuenta.html',
             data: { full_name: fullName }
           }
         });
@@ -177,7 +178,7 @@
     showMessage('Enviando enlace de recuperación…');
     try {
       const { error } = await client.auth.resetPasswordForEmail(email, {
-        redirectTo: new URL('/cuenta.html?modo=restablecer', window.location.origin).toString()
+        redirectTo: SITE_URL + '/cuenta.html?modo=restablecer'
       });
       if (error) throw error;
       showMessage('Si el correo está registrado, recibirás un enlace para restablecer tu contraseña. Revisa también la carpeta de spam.', 'success');
