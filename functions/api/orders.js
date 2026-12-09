@@ -205,7 +205,7 @@ export async function onRequest(context) {
       method: 'POST',
       headers: { Prefer: 'return=representation' },
       body: JSON.stringify([{
-        ...customer, user_id: null, address_id: null, access_token_hash: hash,
+  ...customer, user_id: authenticatedUser?.id || null, address_id: null, access_token_hash: hash,
         status: 'received', currency: 'COP', subtotal, shipping_cost: 0, total: subtotal
       }])
     });
