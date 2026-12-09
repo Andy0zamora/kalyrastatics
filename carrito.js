@@ -160,9 +160,20 @@
     button.textContent = 'ENVIANDO…';
     message.hidden = true;
     try {
+      let accessToken = null;
+      if (window.supabase?.createClient) {
+        const authClient = window.__kalyraSupabaseClient || (window.__kalyraSupabaseClient = window.supabase.createClient(
+          'https://gmhuftkrmlmkounqaefh.supabase.co',
+          'sb_publishable_6QBq2rz8I8DMOUCi9qMFQ0_ANKZ8m5d'
+        ));
+        const { data: sessionData } = await authClient.auth.getSession();
+        accessToken = sessionData?.session?.access_token || null;
+      }
+      const headers = { 'content-type': 'application/json' };
+      if (accessToken) headers.Authorization = 'Bearer ' + accessToken;
       const response = await fetch('/api/orders', {
         method: 'POST',
-        headers: { 'content-type': 'application/json' },
+        headers,
         body: JSON.stringify({ ...customer, items })
       });
       const result = await response.json();

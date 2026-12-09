@@ -19,7 +19,7 @@
     <div class="account-shell">
       <p class="kicker">ÁREA DE CLIENTES</p>
       <h1>TU ESPACIO.<br>TU RITUAL.</h1>
-      <p class="account-lead">Inicia sesión o crea tu cuenta para gestionar tus datos y, próximamente, tus pedidos.</p>
+      <p class="account-lead">Inicia sesión o crea tu cuenta para gestionar tus datos y consultar el estado de tus pedidos.</p>
       <div id="accountMessage" class="account-message" role="status" aria-live="polite"></div>
       <section id="authPanel" class="account-panel">
         <div class="account-tabs" role="tablist" aria-label="Acceso a tu cuenta">
@@ -42,7 +42,12 @@
           <label>Teléfono<input name="phone" type="tel" autocomplete="tel" maxlength="30"></label>
           <button class="button-lime account-submit" type="submit">GUARDAR PERFIL</button>
         </form>
-        <p class="account-note">La sección de direcciones y el historial de pedidos se habilitarán en los siguientes pasos.</p>
+        <section class="customer-orders" aria-labelledby="ordersTitle">
+          <p class="kicker">TUS COMPRAS</p>
+          <h2 id="ordersTitle">HISTORIAL DE PEDIDOS</h2>
+          <p id="ordersSummary" class="account-note">Cargando tus pedidos…</p>
+          <div id="customerOrders" class="customer-orders-list" aria-live="polite"></div>
+        </section>
       </section>
       <section id="resetPanel" class="account-panel" hidden>
         <p class="kicker">NUEVA CONTRASEÑA</p><h2>RESTAURA TU ACCESO</h2>
