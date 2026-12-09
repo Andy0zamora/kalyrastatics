@@ -152,23 +152,6 @@
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <script src="script.js"></script>
   <script src="carrito.js"></script>
-  <script>
-    (() => {
-      const client = window.supabase.createClient('https://gmhuftkrmlmkounqaefh.supabase.co', 'sb_publishable_6QBq2rz8I8DMOUCi9qMFQ0_ANKZ8m5d');
-      const $ = id => document.getElementById(id);
-      async function renderAccount(session) {
-        if (!session?.user) { $('homeAccountTitle').textContent='INICIAR SESIÓN'; $('homeAccountIntro').hidden=false; $('homeAccountLink').hidden=false; $('homeCustomerArea').hidden=true; $('customerGreeting').hidden=true; return; }
-        $('homeAccountTitle').textContent='ÁREA DEL CLIENTE'; $('homeAccountIntro').hidden=true; $('homeAccountLink').hidden=true; $('homeCustomerArea').hidden=false;
-        const {data:profile}=await client.from('profiles').select('full_name').eq('id',session.user.id).maybeSingle();
-        const name=profile?.full_name||session.user.user_metadata?.full_name||session.user.email||'Cliente'; $('homeCustomerName').textContent='Hola, '+name; $('customerGreeting').textContent=name; $('customerGreeting').hidden=false;
-        const summary=$('homeOrdersSummary'), list=$('homeCustomerOrders'); list.replaceChildren();
-        try { const response=await fetch('/api/orders',{headers:{Authorization:'Bearer '+session.access_token}}); const result=await response.json(); if(!response.ok) throw new Error(result.error||'No se pudieron cargar los pedidos.'); const orders=Array.isArray(result.orders)?result.orders:[]; summary.textContent=orders.length?'Pedidos registrados: '+orders.length:'Aún no tienes pedidos asociados a esta cuenta.'; orders.slice(0,3).forEach(order=>{const p=document.createElement('p');p.textContent='Pedido #'+order.order_number+' · '+String(order.status||'recibido').replace(/[_-]/g,' ')+' · \n  <script src="carrito.js"></script>
-</body>
-</html>
-+Number(order.total||0).toLocaleString('es-CO')+' COP';list.append(p);}); } catch(error){summary.textContent=error.message;}
-      }
-      client.auth.getSession().then(({data})=>renderAccount(data.session)); client.auth.onAuthStateChange((_event,session)=>renderAccount(session));
-    })();
-  </script>\n  <script src="carrito.js"></script>
+  <script src="home-account.js"></script>
 </body>
 </html>
