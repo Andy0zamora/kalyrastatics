@@ -107,6 +107,33 @@ async function sendEmail(env, order, token, pdfBase64) {
 export async function onRequest(context) {
   const { request, env } = context;
   if (request.method === 'GET') {
+    
+    // Consulta del historial del cliente autenticado
+    const authorization = request.headers.get('Authorization');
+    const url = new URL(request.url);
+    const privateToken = url.searchParams.get('token');
+
+    if (authorization?.startsWith('Bearer ') && !privateToken) {
+      try {
+        const user = await getAuthenticatedUser(request);
+
+        if (!user) {
+          return json({ error: 'Inicia sesión para consultar tus pedidos.' }, 401);
+        }
+
+        const orders = await supabaseRequest(
+          env,
+          'orders?select=id,order_number,status,currency,subtotal,shipping_cost,total,customer_name,created_at,order_items(product_name,variant,quantity,unit_price,line_total)&user_id=eq.' +
+          encodeURIComponent(user.id) +
+          '&order=created_at.desc'
+        );
+
+        return json({ orders: orders || [] });
+      } catch (error) {
+        return json({ error: 'No fue posible consultar tus pedidos.' }, 401);
+      }
+    }
+
     const token = new URL(request.url).searchParams.get('token');
     if (!token || token.length !== 64) return json({ error: 'Enlace no válido.' }, 400);
     try {
@@ -129,6 +156,17 @@ export async function onRequest(context) {
   let stage = 'lectura del formulario';
   try {
     const data = await request.json();
+
+    let authenticatedUser = null;
+
+    try {
+      authenticatedUser = await getAuthenticatedUser(request);
+    } catch (error) {
+      return json({
+        error: 'Tu sesión no es válida. Inicia sesión nuevamente.'
+      }, 401);
+    }
+
     const customer = {
       customer_name: clean(data.name),
       customer_email: clean(data.email).toLowerCase(),
