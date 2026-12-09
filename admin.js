@@ -4,10 +4,10 @@
   const SUPABASE_URL = 'https://gmhuftkrmlmkounqaefh.supabase.co';
   const SUPABASE_PUBLISHABLE_KEY = 'sb_publishable_6QBq2rz8I8DMOUCi9qMF0Q_ANKZ8m5d';
 
-  const client = window.supabase.createClient(
-    SUPABASE_URL,
-    SUPABASE_PUBLISHABLE_KEY
-  );
+  const client = window.__kalyraSupabaseClient || (window.__kalyraSupabaseClient =
+    window.supabase.createClient(SUPABASE_URL, SUPABASE_PUBLISHABLE_KEY, {
+      auth: { persistSession: true, detectSessionInUrl: true }
+    }));
 
   const $ = selector => document.querySelector(selector);
 
