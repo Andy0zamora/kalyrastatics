@@ -203,12 +203,17 @@
       form.reset();
       message.hidden = false;
       message.dataset.type = 'success';
-      message.textContent = result.notificationSent
-        ? '¡Solicitud recibida! Tu número de pedido es #' + result.orderNumber + '. Enviamos el resumen al correo de KALYRA STATICS. Te contactaremos para confirmar disponibilidad, precio y envío.'
-        : result.privateUrl
-          ? '¡Solicitud recibida y guardada! Tu número de pedido es #' + result.orderNumber + '. No se pudo enviar el correo; conserva el enlace privado para consultar tu pedido:'
-          : '¡Solicitud recibida y guardada! Tu número de pedido es #' + result.orderNumber + '. No se pudo enviar el correo ni generar el enlace de consulta. Contacta con KALYRA STATICS para consultar tu pedido.';
-      if (!result.notificationSent && result.privateUrl) {
+      message.textContent = '¡Solicitud recibida y guardada! Tu número de pedido es #' + result.orderNumber + '. La solicitud quedó registrada; confirma disponibilidad, precio y envío con KALYRA STATICS.';
+      if (result.whatsappUrl) {
+        const whatsapp = document.createElement('a');
+        whatsapp.href = result.whatsappUrl;
+        whatsapp.textContent = 'Enviar aviso por WhatsApp';
+        whatsapp.target = '_blank';
+        whatsapp.rel = 'noopener noreferrer';
+        whatsapp.className = 'checkout-whatsapp-link';
+        message.append(document.createElement('br'), whatsapp);
+      }
+      if (result.privateUrl) {
         const link = document.createElement('a');
         link.href = result.privateUrl;
         link.textContent = 'Consultar pedido #' + result.orderNumber;
