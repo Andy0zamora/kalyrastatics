@@ -130,10 +130,6 @@
   );
 
   authForm.addEventListener('submit', async event => {
-    event.preventEvent?.();
-  });
-
-  authForm.addEventListener('submit', async event => {
     event.preventDefault();
     const form = new FormData(authForm);
     const email = String(form.get('email')).trim();
@@ -181,9 +177,12 @@
     showMessage('Enviando enlace de recuperación…');
     try {
       const { error } = await client.auth.resetPasswordForEmail(email, {
-        redirectTo: window.location.origin + '/cuenta.html?modo=restablecer'
+        redirectTo: new URL('/cuenta.html?modo=restablecer', window.location.origin).toString()
       });
-      showMessage(error ? error.message : 'Si el correo está registrado, recibirás un enlace para restablecer tu contraseña. Revisa también la carpeta de spam.', error ? 'error' : 'success');
+      if (error) throw error;
+      showMessage('Si el correo está registrado, recibirás un enlace para restablecer tu contraseña. Revisa también la carpeta de spam.', 'success');
+    } catch (error) {
+      showMessage(error.message || 'No fue posible enviar el enlace de recuperación.', 'error');
     } finally {
       button.disabled = false;
     }
