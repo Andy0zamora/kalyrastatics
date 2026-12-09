@@ -1,6 +1,7 @@
 (() => {
   'use strict';
 
+  const SITE_URL = 'https://kalyrastatics.pages.dev';
   const SUPABASE_URL = 'https://gmhuftkrmlmkounqaefh.supabase.co';
   const SUPABASE_PUBLISHABLE_KEY = 'sb_publishable_6QBq2rz8I8DMOUCi9qMF0Q_ANKZ8m5d';
 
@@ -509,8 +510,7 @@
         const { error } =
           await client.auth.resetPasswordForEmail(email, {
             redirectTo:
-              window.location.origin +
-              window.location.pathname
+              SITE_URL + '/admin.html'
           });
 
         if (error) throw error;
