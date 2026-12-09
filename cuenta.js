@@ -1,10 +1,10 @@
 (() => {
   'use strict';
 
-  // La clave publishable es pública por diseño. La seguridad depende de RLS en Supabase.
   const SUPABASE_URL = 'https://gmhuftkrmlmkounqaefh.supabase.co';
-  const SUPABASE_PUBLISHABLE_KEY = 'sb_publishable_6QBq2rz8I8DMOUCi9qMF0Q_ANKZ8m5d';
-  const client = window.supabase.createClient(SUPABASE_URL, SUPABASE_PUBLISHABLE_KEY);
+  const SUPABASE_PUBLISHABLE_KEY = 'sb_publishable_6QBq2rz8I8DMOUCi9qMFQ0_ANKZ8m5d';
+  const client = window.__kalyraSupabaseClient || (window.__kalyraSupabaseClient =
+    window.supabase.createClient(SUPABASE_URL, SUPABASE_PUBLISHABLE_KEY));
 
   const $ = selector => document.querySelector(selector);
   const message = $('#accountMessage');
@@ -41,23 +41,98 @@
     resetPanel.hidden = true;
   }
 
+  function money(value) {
+    return Number(value || 0).toLocaleString('es-CO', {
+      style: 'currency', currency: 'COP', maximumFractionDigits: 0
+    });
+  }
+
+  async function loadCustomerOrders() {
+    const list = $('#customerOrders');
+    const summary = $('#ordersSummary');
+    if (!list || !summary) return;
+    list.replaceChildren();
+    summary.textContent = 'Cargando tus pedidos…';
+
+    const { data: sessionData } = await client.auth.getSession();
+    const token = sessionData?.session?.access_token;
+    if (!token) {
+      summary.textContent = 'Inicia sesión para consultar tus pedidos.';
+      return;
+    }
+
+    try {
+      const response = await fetch('/api/orders', {
+        headers: { Authorization: 'Bearer ' + token }
+      });
+      const result = await response.json();
+      if (!response.ok) throw new Error(result.error || 'No pudimos cargar tus pedidos.');
+      const orders = Array.isArray(result.orders) ? result.orders : [];
+      const counts = orders.reduce((acc, order) => {
+        const status = String(order.status || 'received').toLowerCase();
+        acc[status] = (acc[status] || 0) + 1;
+        return acc;
+      }, {});
+      const statusSummary = Object.entries(counts)
+        .map(([status, count]) => status.replace(/[_-]/g, ' ') + ': ' + count)
+        .join(' · ');
+      summary.textContent = orders.length
+        ? orders.length + ' pedido(s) en total' + (statusSummary ? ' · ' + statusSummary : '')
+        : 'Todavía no tienes pedidos asociados a esta cuenta.';
+
+      orders.forEach(order => {
+        const article = document.createElement('article');
+        article.className = 'customer-order';
+        const heading = document.createElement('h3');
+        heading.textContent = 'Pedido #' + order.order_number;
+        const status = document.createElement('p');
+        status.textContent = 'Estado: ' + String(order.status || 'received').replace(/[_-]/g, ' ');
+        const date = document.createElement('p');
+        date.textContent = order.created_at
+          ? new Date(order.created_at).toLocaleString('es-CO')
+          : '';
+        const total = document.createElement('p');
+        total.textContent = 'Total provisional: ' + money(order.total);
+        article.append(heading, status, date, total);
+
+        (order.order_items || []).forEach(item => {
+          const line = document.createElement('p');
+          line.textContent = (item.product_name || 'Artículo') + ' × ' +
+            Number(item.quantity || 0) +
+            (item.variant ? ' · ' + item.variant : '');
+          article.append(line);
+        });
+        list.append(article);
+      });
+    } catch (error) {
+      summary.textContent = error.message || 'No pudimos cargar tus pedidos.';
+    }
+  }
+
   async function showProfile(user) {
     authPanel.hidden = true;
     profilePanel.hidden = false;
     resetPanel.hidden = true;
     $('#profileEmail').textContent = user.email || 'Tu cuenta';
+
     const { data, error } = await client.from('profiles')
       .select('full_name, phone').eq('id', user.id).maybeSingle();
+
     if (error) {
       showMessage('Iniciaste sesión, pero no pudimos cargar tu perfil. ' + error.message, 'error');
       return;
     }
-    $('#profileForm').elements.full_name.value = data?.full_name || user.user_metadata?.full_name || '';
-    $('#profileForm').elements.phone.value = data?.phone || user.user_metadata?.phone || '';
+
+    $('#profileForm').elements.full_name.value =
+      data?.full_name || user.user_metadata?.full_name || '';
+    $('#profileForm').elements.phone.value =
+      data?.phone || user.user_metadata?.phone || '';
+    await loadCustomerOrders();
   }
 
   document.querySelectorAll('.account-tab').forEach(button =>
-    button.addEventListener('click', () => setMode(button.dataset.mode)));
+    button.addEventListener('click', () => setMode(button.dataset.mode))
+  );
 
   authForm.addEventListener('submit', async event => {
     event.preventDefault();
@@ -67,6 +142,7 @@
     const submit = $('#authSubmit');
     submit.disabled = true;
     showMessage(mode === 'signup' ? 'Creando tu cuenta…' : 'Verificando tus datos…');
+
     try {
       if (mode === 'signup') {
         const fullName = String(form.get('full_name')).trim();
@@ -104,13 +180,17 @@
     const { error } = await client.auth.resetPasswordForEmail(email, {
       redirectTo: window.location.origin + '/cuenta.html?modo=restablecer'
     });
-    showMessage(error ? error.message : 'Si el correo está registrado, recibirás un enlace para restablecer tu contraseña.', error ? 'error' : 'success');
+    showMessage(
+      error ? error.message : 'Si el correo está registrado, recibirás un enlace para restablecer tu contraseña.',
+      error ? 'error' : 'success'
+    );
   });
 
   $('#profileForm').addEventListener('submit', async event => {
     event.preventDefault();
     const { data: { user } } = await client.auth.getUser();
     if (!user) return showAuth();
+
     const form = new FormData(event.currentTarget);
     const { error } = await client.from('profiles').upsert({
       id: user.id,
@@ -118,7 +198,11 @@
       phone: String(form.get('phone')).trim(),
       updated_at: new Date().toISOString()
     });
-    showMessage(error ? 'No se pudo guardar el perfil: ' + error.message : 'Tus datos se guardaron correctamente.', error ? 'error' : 'success');
+
+    showMessage(
+      error ? 'No se pudo guardar el perfil: ' + error.message : 'Tus datos se guardaron correctamente.',
+      error ? 'error' : 'success'
+    );
   });
 
   $('#signOut').addEventListener('click', async () => {
@@ -157,5 +241,6 @@
     if (event === 'SIGNED_IN' && session?.user) showProfile(session.user);
     if (event === 'SIGNED_OUT') showAuth();
   });
+
   setMode('login');
 })();

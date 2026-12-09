@@ -73,9 +73,25 @@ async function supabaseRequest(env, path, options = {}) {
   if (!response.ok) throw new Error('Supabase respondió ' + response.status + ': ' + body.slice(0, 300));
   return body ? JSON.parse(body) : null;
 }
-async function sendEmail(env, order, token, pdfBase64) {
+async function getAuthenticatedUser(request) {
+  const authorization = request.headers.get('Authorization');
+  if (!authorization?.startsWith('Bearer ')) return null;
+  const accessToken = authorization.slice(7).trim();
+  if (!accessToken) throw new Error('Sesión no válida.');
+  const response = await fetch(SUPABASE_URL + '/auth/v1/user', {
+    headers: {
+      apikey: 'sb_publishable_6QBq2rz8I8DMOUCi9qMFQ0_ANKZ8m5d',
+      Authorization: 'Bearer ' + accessToken
+    }
+  });
+  if (!response.ok) throw new Error('No se pudo verificar la sesión.');
+  const user = await response.json();
+  if (!user?.id) throw new Error('Usuario no válido.');
+  return user;
+}
+
+async function sendEmail(env, order, privateUrl, pdfBase64) {
   if (!env.BREVO_API_KEY) throw new Error('Falta configurar BREVO_API_KEY en Cloudflare Pages.');
-  const privateUrl = 'https://kalyrastatics.pages.dev/consulta-pedido.html?token=' + encodeURIComponent(token);
   const html = `
     <div style="font-family:Arial,sans-serif;color:#17131b;max-width:620px;margin:auto">
       <h2 style="color:#33203d">KALYRA STATICS — Nueva solicitud</h2>
@@ -101,40 +117,29 @@ async function sendEmail(env, order, token, pdfBase64) {
     })
   });
   if (!response.ok) throw new Error('Brevo respondió ' + response.status + ': ' + (await response.text()).slice(0, 300));
-  return privateUrl;
 }
 
 export async function onRequest(context) {
   const { request, env } = context;
   if (request.method === 'GET') {
-    
-    // Consulta del historial del cliente autenticado
-    const authorization = request.headers.get('Authorization');
+
     const url = new URL(request.url);
     const privateToken = url.searchParams.get('token');
+    const authorization = request.headers.get('Authorization');
 
     if (authorization?.startsWith('Bearer ') && !privateToken) {
       try {
         const user = await getAuthenticatedUser(request);
-
-        if (!user) {
-          return json({ error: 'Inicia sesión para consultar tus pedidos.' }, 401);
-        }
-
-        const orders = await supabaseRequest(
-          env,
-          'orders?select=id,order_number,status,currency,subtotal,shipping_cost,total,customer_name,created_at,order_items(product_name,variant,quantity,unit_price,line_total)&user_id=eq.' +
-          encodeURIComponent(user.id) +
-          '&order=created_at.desc'
-        );
-
+        if (!user) return json({ error: 'Inicia sesión para consultar tus pedidos.' }, 401);
+        const orders = await supabaseRequest(env,
+          'orders?select=id,order_number,status,currency,subtotal,shipping_cost,total,customer_name,created_at,order_items(product_name,variant,quantity,unit_price,line_total)&user_id=eq.' + encodeURIComponent(user.id) + '&order=created_at.desc');
         return json({ orders: orders || [] });
       } catch (error) {
         return json({ error: 'No fue posible consultar tus pedidos.' }, 401);
       }
     }
 
-    const token = new URL(request.url).searchParams.get('token');
+    const token = url.searchParams.get('token');
     if (!token || token.length !== 64) return json({ error: 'Enlace no válido.' }, 400);
     try {
       const hash = await sha256(token);
@@ -158,13 +163,16 @@ export async function onRequest(context) {
     const data = await request.json();
 
     let authenticatedUser = null;
-
-    try {
-      authenticatedUser = await getAuthenticatedUser(request);
-    } catch (error) {
-      return json({
-        error: 'Tu sesión no es válida. Inicia sesión nuevamente.'
-      }, 401);
+    const authorization = request.headers.get('Authorization');
+    if (authorization) {
+      try {
+        authenticatedUser = await getAuthenticatedUser(request);
+        if (!authenticatedUser) {
+          return json({ error: 'La sesión enviada no es válida.' }, 401);
+        }
+      } catch (error) {
+        return json({ error: 'Tu sesión no es válida. Inicia sesión nuevamente.' }, 401);
+      }
     }
 
     const customer = {
@@ -205,7 +213,10 @@ export async function onRequest(context) {
       method: 'POST',
       headers: { Prefer: 'return=representation' },
       body: JSON.stringify([{
-  ...customer, user_id: authenticatedUser?.id || null, address_id: null, access_token_hash: hash,
+        ...customer,
+        user_id: authenticatedUser?.id || null,
+        address_id: null,
+        access_token_hash: hash,
         status: 'received', currency: 'COP', subtotal, shipping_cost: 0, total: subtotal
       }])
     });
@@ -237,11 +248,11 @@ export async function onRequest(context) {
       'Este documento no es una factura ni confirma una compra o pago.',
       'KALYRA STATICS confirmara disponibilidad, precio final y envio.'
     ]);
-    let privateUrl = null;
+    const privateUrl = 'https://kalyrastatics.page.dev/consulta-pedido.html?token=' + encodeURIComponent(token);
     let notificationSent = false;
     try {
       stage = 'envío del correo mediante Brevo';
-      privateUrl = await sendEmail(env, order, token, pdf);
+      await sendEmail(env, order, privateUrl, pdf);
       notificationSent = true;
     } catch (emailError) {
       console.error('[KALYRA STATICS] Pedido guardado, pero no se pudo enviar la notificación por correo:', emailError);

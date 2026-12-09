@@ -1,5 +1,6 @@
 (() => {
   const CART_KEY = 'noctvrnal-cart';
+  const MAX_ITEM_QUANTITY = 20;
   const list = document.getElementById('cartItems');
   const empty = document.getElementById('cartEmpty');
   const summary = document.getElementById('cartSummary');
@@ -11,6 +12,16 @@
   if (!list) return;
 
   const money = value => '$' + Number(value || 0).toFixed(2);
+  const hasInvalidQuantities = cart => cart.some(item => {
+    const quantity = Number(item.quantity);
+    return !Number.isInteger(quantity) || quantity < 1 || quantity > MAX_ITEM_QUANTITY;
+  });
+  const quantityWarning = document.createElement('p');
+  quantityWarning.className = 'cart-later';
+  quantityWarning.setAttribute('role', 'status');
+  quantityWarning.textContent = `Cada artículo debe tener entre 1 y ${MAX_ITEM_QUANTITY} unidades. Reduce o elimina las cantidades inválidas antes de enviar la solicitud.`;
+  summary.append(quantityWarning);
+
   const readCart = () => {
     try {
       const value = JSON.parse(localStorage.getItem(CART_KEY) || '[]');
@@ -31,7 +42,9 @@
     empty.hidden = cart.length > 0;
     summary.hidden = cart.length === 0;
     clearButton.hidden = cart.length === 0;
-    if (checkoutButton) checkoutButton.disabled = cart.length === 0;
+    const invalidQuantities = hasInvalidQuantities(cart);
+    quantityWarning.hidden = !invalidQuantities;
+    if (checkoutButton) checkoutButton.disabled = cart.length === 0 || invalidQuantities;
 
     let subtotal = 0;
     cart.forEach((item, index) => {
@@ -77,6 +90,7 @@
       plus.textContent = '+';
       plus.setAttribute('aria-label', 'Aumentar cantidad');
       minus.disabled = quantity <= 1;
+      plus.disabled = quantity >= MAX_ITEM_QUANTITY || !Number.isInteger(quantity);
       minus.addEventListener('click', () => updateQuantity(index, quantity - 1));
       plus.addEventListener('click', () => updateQuantity(index, quantity + 1));
       quantityBox.append(minus, quantityText, plus);
@@ -106,7 +120,7 @@
   function updateQuantity(index, quantity) {
     const cart = readCart();
     if (!cart[index]) return;
-    cart[index].quantity = Math.min(99, Math.max(1, quantity));
+    cart[index].quantity = Math.min(MAX_ITEM_QUANTITY, Math.max(1, Math.trunc(quantity)));
     saveCart(cart);
   }
 
@@ -153,16 +167,34 @@
     const message = form.querySelector('#checkoutMessage');
     const formData = new FormData(form);
     const customer = Object.fromEntries(formData.entries());
-    const items = readCart().map(item => ({
+    const cart = readCart();
+    const items = cart.map(item => ({
       id: item.id, quantity: Number(item.quantity), variant: item.size || 'Estándar'
     }));
+    if (hasInvalidQuantities(cart)) {
+      message.hidden = false;
+      message.dataset.type = 'error';
+      message.textContent = `Cada artículo debe tener entre 1 y ${MAX_ITEM_QUANTITY} unidades. Ajusta el carrito antes de enviar la solicitud.`;
+      return;
+    }
     button.disabled = true;
     button.textContent = 'ENVIANDO…';
     message.hidden = true;
     try {
+      let accessToken = null;
+      if (window.supabase?.createClient) {
+        const authClient = window.__kalyraSupabaseClient || (window.__kalyraSupabaseClient = window.supabase.createClient(
+          'https://gmhuftkrmlmkounqaefh.supabase.co',
+          'sb_publishable_6QBq2rz8I8DMOUCi9qMFQ0_ANKZ8m5d'
+        ));
+        const { data: sessionData } = await authClient.auth.getSession();
+        accessToken = sessionData?.session?.access_token || null;
+      }
+      const headers = { 'content-type': 'application/json' };
+      if (accessToken) headers.Authorization = 'Bearer ' + accessToken;
       const response = await fetch('/api/orders', {
         method: 'POST',
-        headers: { 'content-type': 'application/json' },
+        headers,
         body: JSON.stringify({ ...customer, items })
       });
       const result = await response.json();
@@ -173,7 +205,17 @@
       message.dataset.type = 'success';
       message.textContent = result.notificationSent
         ? '¡Solicitud recibida! Tu número de pedido es #' + result.orderNumber + '. Enviamos el resumen al correo de KALYRA STATICS. Te contactaremos para confirmar disponibilidad, precio y envío.'
-        : '¡Solicitud recibida y guardada! Tu número de pedido es #' + result.orderNumber + '. La notificación por correo está temporalmente desactivada; podrás consultar tu solicitud en el administrador de Supabase. Te contactaremos para confirmar disponibilidad, precio y envío.';
+        : result.privateUrl
+          ? '¡Solicitud recibida y guardada! Tu número de pedido es #' + result.orderNumber + '. No se pudo enviar el correo; conserva el enlace privado para consultar tu pedido:'
+          : '¡Solicitud recibida y guardada! Tu número de pedido es #' + result.orderNumber + '. No se pudo enviar el correo ni generar el enlace de consulta. Contacta con KALYRA STATICS para consultar tu pedido.';
+      if (!result.notificationSent && result.privateUrl) {
+        const link = document.createElement('a');
+        link.href = result.privateUrl;
+        link.textContent = 'Consultar pedido #' + result.orderNumber;
+        link.target = '_blank';
+        link.rel = 'noopener noreferrer';
+        message.append(document.createElement('br'), link);
+      }
       button.hidden = true;
       const close = document.createElement('button');
       close.type = 'button';

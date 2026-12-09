@@ -114,8 +114,10 @@
     </section>
 
     <section class="utility-placeholder" id="cuenta">
-      <span class="kicker">ÁREA DE CLIENTES</span><h2>CUENTA</h2>
-      <p>El registro y el acceso estarán disponibles próximamente.</p>
+      <span class="kicker">ÁREA DE CLIENTES</span><h2 id="homeAccountTitle">INICIAR SESIÓN</h2>
+      <p id="homeAccountIntro">Accede a tu cuenta para consultar tus datos y el estado de tus pedidos.</p>
+      <a class="button-lime" id="homeAccountLink" href="cuenta.html">INICIAR SESIÓN</a>
+      <div id="homeCustomerArea" hidden><p id="homeCustomerName"></p><p id="homeOrdersSummary">Cargando tus pedidos…</p><div id="homeCustomerOrders" aria-live="polite"></div><a class="arrow-link" href="cuenta.html">GESTIONAR MI CUENTA ⟶</a></div>
     </section>
     <section class="cart-section" id="carrito">
       <div class="cart-heading">
@@ -142,11 +144,14 @@
 
   <footer id="nosotros">
     <div class="footer-top"><a class="brand" href="#inicio"><svg class="brand-mark" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M12 2 L17.88 20 L2.6 8.9 H21.4 L6.12 20 Z"/></svg>KALYRA STATICS</a>
-      <nav><a href="#nosotros">NOSOTROS</a><a href="#envios">ENVÍOS</a><a href="#devoluciones">DEVOLUCIONES</a><a href="#faq">PREGUNTAS FRECUENTES</a><a href="mailto:notifi.kalyra.statics@hotmail.com">CONTACTO</a></nav>
-      <nav><a href="#instagram">INSTAGRAM</a><a href="#tiktok">TIKTOK</a><a href="mailto:notifi.kalyra.statics@hotmail.com">CORREO</a></nav>
+      <nav><a href="#nosotros">NOSOTROS</a><span>ENVÍOS</span><span>DEVOLUCIONES</span><span>PREGUNTAS FRECUENTES</span><a href="mailto:notifi.kalyra.statics@hotmail.com">CONTACTO</a></nav>
+      <nav><span>INSTAGRAM</span><span>TIKTOK</span><a href="mailto:notifi.kalyra.statics@hotmail.com">CORREO</a></nav>
     </div>
     <p class="copyright">© KALYRA STATICS 2026 — TODOS LOS DERECHOS RESERVADOS.</p>
   </footer>
-  <script src="script.js"></script>\n  <script src="carrito.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <script src="script.js"></script>
+  <script src="carrito.js"></script>
+  <script src="home-account.js"></script>
 </body>
 </html>

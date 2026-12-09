@@ -25,6 +25,7 @@ const sort = document.querySelector('#sort');
 const detail = document.querySelector('#detail');
 const detailContent = document.querySelector('#detailContent');
 const shopStatus = document.querySelector('#shopStatus');
+const MAX_ITEM_QUANTITY = 20;
 const formatPrice = price => price === null ? 'Próximamente' : `$${price.toFixed(2)}`;
 
 function renderProducts() {
@@ -62,7 +63,7 @@ function openProduct(product) {
         ${canPurchase ? `
           <form id="addForm">
             ${isApparel ? '<label>Talla<select name="size" required><option value="">Elige una talla</option><option>S</option><option>M</option><option>L</option><option>XL</option></select></label>' : ''}
-            <label>Cantidad<input name="quantity" type="number" min="1" max="99" value="1" required></label>
+            <label>Cantidad<input name="quantity" type="number" min="1" max="${MAX_ITEM_QUANTITY}" value="1" required></label>
             <button class="button-lime" type="submit">AÑADIR AL CARRITO</button>
           </form>
           <p>Las tallas y especificaciones son orientativas; el inventario no está verificado.</p>
@@ -83,7 +84,14 @@ function openProduct(product) {
       const cart = JSON.parse(localStorage.getItem('noctvrnal-cart') || '[]');
       if (!Array.isArray(cart)) throw new TypeError('El carrito guardado no es válido.');
       const existing = cart.find(item => item.id === product.id && item.size === size);
-      if (existing) existing.quantity += quantity;
+      const currentQuantity = existing ? Number(existing.quantity) : 0;
+      if (!Number.isInteger(quantity) || quantity < 1 || quantity > MAX_ITEM_QUANTITY ||
+          !Number.isInteger(currentQuantity) || currentQuantity < 0 ||
+          currentQuantity + quantity > MAX_ITEM_QUANTITY) {
+        shopStatus.textContent = `Cada producto y variante admite hasta ${MAX_ITEM_QUANTITY} unidades. Ajusta la cantidad en el carrito antes de añadir más.`;
+        return;
+      }
+      if (existing) existing.quantity = currentQuantity + quantity;
       else cart.push({ ...product, size, quantity });
       localStorage.setItem('noctvrnal-cart', JSON.stringify(cart));
       window.updateCartCount();

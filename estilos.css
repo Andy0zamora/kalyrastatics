@@ -74,7 +74,9 @@
 .profile-heading h2,.account-panel h2{font-size:20px;overflow-wrap:anywhere}
 .profile-heading .text-button{margin:0}
 .account-panel[hidden]{display:none}
+.account-message a{color:var(--lime);text-decoration:underline;text-underline-offset:3px}
 .account-body footer{margin-top:auto}
+.footer-top nav span{font-size:8px;color:#e0dfe1;white-space:nowrap}
 @media(max-width:600px){.account-page{padding:30px 5% 55px}.account-shell{margin-top:35px}.account-panel{padding:18px}.profile-heading{align-items:flex-start;flex-direction:column}}
 
 
