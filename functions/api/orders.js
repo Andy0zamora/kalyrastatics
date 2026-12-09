@@ -168,23 +168,14 @@ export async function onRequest(context) {
       body: JSON.stringify(items.map(item => ({ ...item, order_id: order.id })))
     });
     const privateUrl = new URL('/consulta-pedido.html?token=' + encodeURIComponent(token), request.url).toString();
-    const whatsappNumber = clean(env.KALYRA_WHATSAPP_NUMBER).replace(/\\D/g, '');
+    const whatsappNumber = clean(env.KALYRA_WHATSAPP_NUMBER).replace(/\D/g, '');
     const whatsappText = [
       'Hola, KALYRA STATICS. Recibimos una nueva solicitud de pedido.',
       'Pedido: #' + order.order_number,
       'Cliente: ' + customer.customer_name,
-      'Total provisional: 
-  } catch (error) {
-    console.error('[KALYRA STATICS] Error al procesar pedido en etapa:', stage, error);
-    return json({
-      error: 'No pudimos registrar la solicitud. Inténtalo de nuevo más tarde.',
-      stage
-    }, 500);
-  }
-}
- + subtotal.toLocaleString('es-CO') + ' COP',
+      'Total provisional: $' + subtotal.toLocaleString('es-CO') + ' COP',
       'Consulta privada: ' + privateUrl
-    ].join('\\n');
+    ].join('\n');
     const whatsappUrl = whatsappNumber
       ? 'https://wa.me/' + whatsappNumber + '?text=' + encodeURIComponent(whatsappText)
       : null;
