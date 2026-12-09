@@ -32,10 +32,12 @@
       <a href="tienda.html">TIENDA</a><a href="piedras.html">PIEDRAS RITUALES</a><a href="tributos.html">TRIBUTO MUSICAL</a>
       <a href="#nosotros">NOSOTROS</a><a href="#personalizado">PEDIDO PERSONALIZADO</a>
     </nav>
-    <nav class="utility-nav" aria-label="Cuenta y búsqueda">
-      <button class="utility-link" id="searchToggle" type="button" aria-expanded="false" aria-controls="searchPanel">BUSCAR</button>
-      <a href="cuenta.html">CUENTA</a><a href="#carrito">CARRITO (<span id="cartCount">0</span>)</a>
-    </nav>
+   <nav class="utility-nav" aria-label="Cuenta y búsqueda">
+  <button class="utility-link" id="searchToggle" type="button" aria-expanded="false" aria-controls="searchPanel">BUSCAR</button>
+  <a href="cuenta.html" id="accountLink">CUENTA</a>
+  <span id="customerGreeting" hidden></span>
+  <a href="#carrito">CARRITO (<span id="cartCount">0</span>)</a>
+</nav>
     <div class="search-panel" id="searchPanel" hidden>
       <label for="siteSearch">BUSCAR EN LA COLECCIÓN</label>
       <div class="search-row"><input id="siteSearch" type="search" placeholder="Ropa, piedras, tributos..." autocomplete="off"><button id="clearSearch" type="button" aria-label="Borrar búsqueda">×</button></div>
