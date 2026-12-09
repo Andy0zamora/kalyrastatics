@@ -248,7 +248,7 @@ export async function onRequest(context) {
       'Este documento no es una factura ni confirma una compra o pago.',
       'KALYRA STATICS confirmara disponibilidad, precio final y envio.'
     ]);
-    const privateUrl = 'https://kalyrastatics.page.dev/consulta-pedido.html?token=' + encodeURIComponent(token);
+    const privateUrl = 'https://kalyrastatics.pages.dev/consulta-pedido.html?token=' + encodeURIComponent(token);
     let notificationSent = false;
     try {
       stage = 'envío del correo mediante Brevo';
