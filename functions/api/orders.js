@@ -165,10 +165,16 @@ export async function onRequest(context) {
     const data = await request.json();
 
     let authenticatedUser = null;
-    try {
-      authenticatedUser = await getAuthenticatedUser(request);
-    } catch (error) {
-      return json({ error: 'Tu sesión no es válida. Inicia sesión nuevamente.' }, 401);
+    const authorization = request.headers.get('Authorization');
+    if (authorization) {
+      try {
+        authenticatedUser = await getAuthenticatedUser(request);
+        if (!authenticatedUser) {
+          return json({ error: 'La sesión enviada no es válida.' }, 401);
+        }
+      } catch (error) {
+        return json({ error: 'Tu sesión no es válida. Inicia sesión nuevamente.' }, 401);
+      }
     }
 
     const customer = {
@@ -209,7 +215,10 @@ export async function onRequest(context) {
       method: 'POST',
       headers: { Prefer: 'return=representation' },
       body: JSON.stringify([{
-  ...customer, user_id: authenticatedUser?.id || null, address_id: null, access_token_hash: hash,
+        ...customer,
+        user_id: authenticatedUser?.id || null,
+        address_id: null,
+        access_token_hash: hash,
         status: 'received', currency: 'COP', subtotal, shipping_cost: 0, total: subtotal
       }])
     });
