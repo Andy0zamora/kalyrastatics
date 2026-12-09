@@ -25,38 +25,6 @@ function randomToken() {
   const bytes = crypto.getRandomValues(new Uint8Array(32));
   return [...bytes].map(byte => byte.toString(16).padStart(2, '0')).join('');
 }
-function makePdf(lines) {
-  const safe = lines.map(line => String(line).normalize('NFKD').replace(/[\u0300-\u036f]/g, '')
-    .replace(/[^\x20-\x7E]/g, '?').replace(/[\\()]/g, '\\$&').slice(0, 105));
-  const commands = ['BT', '/F1 11 Tf', '50 790 Td', '14 TL'];
-  safe.forEach((line, index) => {
-    if (index) commands.push('T*');
-    commands.push('(' + line + ') Tj');
-  });
-  commands.push('ET');
-  const stream = commands.join('\n');
-  const objects = [
-    '<< /Type /Catalog /Pages 2 0 R >>',
-    '<< /Type /Pages /Kids [3 0 R] /Count 1 >>',
-    '<< /Type /Page /Parent 2 0 R /MediaBox [0 0 595 842] /Resources << /Font << /F1 4 0 R >> >> /Contents 5 0 R >>',
-    '<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica >>',
-    '<< /Length ' + stream.length + ' >>\nstream\n' + stream + '\nendstream'
-  ];
-  let pdf = '%PDF-1.4\n';
-  const offsets = [0];
-  objects.forEach((object, index) => {
-    offsets.push(pdf.length);
-    pdf += (index + 1) + ' 0 obj\n' + object + '\nendobj\n';
-  });
-  const xref = pdf.length;
-  pdf += 'xref\n0 ' + (objects.length + 1) + '\n0000000000 65535 f \n';
-  offsets.slice(1).forEach(offset => { pdf += String(offset).padStart(10, '0') + ' 00000 n \n'; });
-  pdf += 'trailer\n<< /Size ' + (objects.length + 1) + ' /Root 1 0 R >>\nstartxref\n' + xref + '\n%%EOF';
-  const bytes = new TextEncoder().encode(pdf);
-  let binary = '';
-  bytes.forEach(byte => { binary += String.fromCharCode(byte); });
-  return btoa(binary);
-}
 async function supabaseRequest(env, path, options = {}) {
   const key = env.SUPABASE_SERVICE_ROLE_KEY;
   if (!key) throw new Error('Falta configurar SUPABASE_SERVICE_ROLE_KEY en Cloudflare Pages.');
@@ -88,35 +56,6 @@ async function getAuthenticatedUser(request) {
   const user = await response.json();
   if (!user?.id) throw new Error('Usuario no válido.');
   return user;
-}
-
-async function sendEmail(env, order, privateUrl, pdfBase64) {
-  if (!env.BREVO_API_KEY) throw new Error('Falta configurar BREVO_API_KEY en Cloudflare Pages.');
-  const html = `
-    <div style="font-family:Arial,sans-serif;color:#17131b;max-width:620px;margin:auto">
-      <h2 style="color:#33203d">KALYRA STATICS — Nueva solicitud</h2>
-      <p>Se recibió una solicitud de pedido. Aún no está confirmada ni pagada.</p>
-      <p><b>Pedido:</b> #${order.order_number}<br>
-      <b>Cliente:</b> ${escapeHtml(order.customer_name)}<br>
-      <b>Correo:</b> ${escapeHtml(order.customer_email)}<br>
-      <b>Teléfono:</b> ${escapeHtml(order.customer_phone)}</p>
-      <p><b>Total provisional:</b> $${Number(order.total).toFixed(2)} COP</p>
-      <p><a href="${privateUrl}">Consultar pedido mediante enlace privado</a></p>
-      <p>El PDF adjunto contiene el resumen recibido. Confirma disponibilidad, precio final y envío antes de coordinar el pago.</p>
-    </div>`;
-  const response = await fetch('https://api.brevo.com/v3/smtp/email', {
-    method: 'POST',
-    headers: { 'api-key': env.BREVO_API_KEY, 'content-type': 'application/json' },
-    body: JSON.stringify({
-      sender: { name: 'KALYRA STATICS', email: 'notifi.kalyra.statics@hotmail.com' },
-      to: [{ email: 'notifi.kalyra.statics@hotmail.com', name: 'KALYRA STATICS' }],
-      replyTo: { email: order.customer_email, name: order.customer_name },
-      subject: 'Nueva solicitud de pedido #' + order.order_number,
-      htmlContent: html,
-      attachment: [{ name: 'KALYRA-pedido-' + order.order_number + '.pdf', content: pdfBase64 }]
-    })
-  });
-  if (!response.ok) throw new Error('Brevo respondió ' + response.status + ': ' + (await response.text()).slice(0, 300));
 }
 
 export async function onRequest(context) {
@@ -228,36 +167,28 @@ export async function onRequest(context) {
       headers: { Prefer: 'return=minimal' },
       body: JSON.stringify(items.map(item => ({ ...item, order_id: order.id })))
     });
-    stage = 'generación del documento PDF';
-    const pdf = makePdf([
-      'KALYRA STATICS - SOLICITUD DE PEDIDO',
+    const privateUrl = new URL('/consulta-pedido.html?token=' + encodeURIComponent(token), request.url).toString();
+    const whatsappNumber = clean(env.KALYRA_WHATSAPP_NUMBER).replace(/\\D/g, '');
+    const whatsappText = [
+      'Hola, KALYRA STATICS. Recibimos una nueva solicitud de pedido.',
       'Pedido: #' + order.order_number,
-      'Estado: RECIBIDO - PENDIENTE DE CONFIRMACION',
       'Cliente: ' + customer.customer_name,
-      'Correo: ' + customer.customer_email,
-      'Telefono: ' + customer.customer_phone,
-      'Direccion: ' + [customer.address_line, customer.address_extra, customer.city, customer.department, customer.country].filter(Boolean).join(', '),
-      ' ',
-      'ARTICULOS',
-      ...items.map(item => item.product_name + (item.variant ? ' / ' + item.variant : '') + ' x' + item.quantity + ' - $' + item.line_total + ' COP'),
-      ' ',
-      'Subtotal provisional: $' + subtotal + ' COP',
-      'Envio: por confirmar',
-      'Total provisional: $' + subtotal + ' COP',
-      ' ',
-      'Este documento no es una factura ni confirma una compra o pago.',
-      'KALYRA STATICS confirmara disponibilidad, precio final y envio.'
-    ]);
-    const privateUrl = 'https://kalyrastatics.pages.dev/consulta-pedido.html?token=' + encodeURIComponent(token);
-    let notificationSent = false;
-    try {
-      stage = 'envío del correo mediante Brevo';
-      await sendEmail(env, order, privateUrl, pdf);
-      notificationSent = true;
-    } catch (emailError) {
-      console.error('[KALYRA STATICS] Pedido guardado, pero no se pudo enviar la notificación por correo:', emailError);
-    }
-    return json({ ok: true, orderNumber: order.order_number, privateUrl, notificationSent });
+      'Total provisional: 
+  } catch (error) {
+    console.error('[KALYRA STATICS] Error al procesar pedido en etapa:', stage, error);
+    return json({
+      error: 'No pudimos registrar la solicitud. Inténtalo de nuevo más tarde.',
+      stage
+    }, 500);
+  }
+}
+ + subtotal.toLocaleString('es-CO') + ' COP',
+      'Consulta privada: ' + privateUrl
+    ].join('\\n');
+    const whatsappUrl = whatsappNumber
+      ? 'https://wa.me/' + whatsappNumber + '?text=' + encodeURIComponent(whatsappText)
+      : null;
+    return json({ ok: true, orderNumber: order.order_number, privateUrl, whatsappUrl, notificationSent: false });
   } catch (error) {
     console.error('[KALYRA STATICS] Error al procesar pedido en etapa:', stage, error);
     return json({
